@@ -1,0 +1,674 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Richwell Colleges | Admin Portal</title>
+
+<style>
+:root {
+    --purple: #5a189a;
+    --deep: #240046;
+    --violet: #7209b7;
+    --gold: #ffd60a;
+    --light: #f5edff;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #240046, #5a189a, #7209b7);
+}
+
+header {
+    background: var(--deep);
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+    border-bottom: 5px solid var(--gold);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+}
+
+header p {
+    margin: 7px 0;
+}
+
+.container {
+    width: 94%;
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #0005;
+}
+
+h2, h3 {
+    color: var(--purple);
+}
+
+h2 {
+    text-align: center;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+label {
+    font-weight: bold;
+    color: var(--deep);
+}
+
+button {
+    padding: 12px 18px;
+    margin: 5px;
+    border: none;
+    border-radius: 7px;
+    background: var(--purple);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: var(--deep);
+}
+
+.gold {
+    background: var(--gold);
+    color: var(--deep);
+}
+
+.gold:hover {
+    background: #e6bd00;
+}
+
+.hidden {
+    display: none;
+}
+
+.card {
+    background: var(--light);
+    padding: 18px;
+    margin: 15px 0;
+    border-radius: 10px;
+}
+
+.overview {
+    text-align: center;
+    border-left: 5px solid var(--gold);
+}
+
+.overview h2 {
+    font-size: 40px;
+    margin: 10px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+th {
+    background: var(--purple);
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #faf7ff;
+}
+
+.message {
+    color: red;
+    font-weight: bold;
+    text-align: center;
+}
+
+.success {
+    color: green;
+    font-weight: bold;
+}
+
+.details-box {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    overflow-wrap: anywhere;
+}
+
+.details-box pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 14px;
+}
+
+.status {
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    color: white;
+    padding: 20px;
+}
+
+@media(max-width: 600px) {
+    .container {
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+
+    button {
+        width: 100%;
+        margin: 5px 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>RICHWELL COLLEGES INCORPORATED</h1>
+    <p>ADMINISTRATOR PORTAL</p>
+    <p>Gen. Alejo Santos Road, San Jose, Plaridel, Bulacan</p>
+</header>
+
+<!-- ADMIN LOGIN -->
+<div class="container" id="adminLoginPage">
+
+    <h2>ADMINISTRATOR LOGIN</h2>
+
+    <form id="adminLoginForm">
+
+        <label>Admin Password</label>
+        <input
+            type="password"
+            id="adminPassword"
+            placeholder="Enter admin password"
+            required
+        >
+
+        <button type="submit" class="gold">
+            LOGIN
+        </button>
+
+        <button
+            type="button"
+            onclick="location.href='student.html'"
+        >
+            STUDENT PORTAL
+        </button>
+
+    </form>
+
+    <p class="message" id="adminMessage"></p>
+
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="container hidden" id="adminPage">
+
+    <h2>ADMIN DASHBOARD</h2>
+
+    <div class="card overview">
+        <h3>Total Student Applications</h3>
+        <h2 id="totalApplications">0</h2>
+        <p>All Submitted Applications</p>
+    </div>
+
+    <div class="card">
+        <h3>Application Status Overview</h3>
+        <p>Pending: <strong id="pendingCount">0</strong></p>
+        <p>Under Review: <strong id="reviewCount">0</strong></p>
+        <p>Approved: <strong id="approvedCount">0</strong></p>
+        <p>Rejected: <strong id="rejectedCount">0</strong></p>
+    </div>
+
+    <button onclick="loadApplications()" class="gold">
+        REFRESH RECORDS
+    </button>
+
+    <button onclick="adminLogout()">
+        LOGOUT
+    </button>
+
+    <hr>
+
+    <h3>Student Applications</h3>
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search Student Name, ID, Email, or Application Type"
+        oninput="searchApplications()"
+    >
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Application Type</th>
+                    <th>Course</th>
+                    <th>Date Submitted</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="applicationRecords">
+                <tr>
+                    <td colspan="7">No applications found.</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <hr>
+
+    <h3>Student Information</h3>
+
+    <div id="applicationDetails" class="card">
+        Select an application to view its details.
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Richwell Colleges Incorporated
+</footer>
+
+<script>
+
+// ================================
+// ADMIN ACCOUNT
+// ================================
+
+// DEMO PASSWORD ONLY.
+// Use secure server-side authentication for a real portal.
+const ADMIN_PASSWORD = "admin123";
+
+let applications = [];
+
+// ================================
+// ADMIN LOGIN
+// ================================
+
+document.getElementById("adminLoginForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const password = document.getElementById("adminPassword").value;
+    const message = document.getElementById("adminMessage");
+
+    if (password === ADMIN_PASSWORD) {
+
+        document.getElementById("adminLoginPage").classList.add("hidden");
+        document.getElementById("adminPage").classList.remove("hidden");
+
+        message.textContent = "";
+
+        loadApplications();
+
+    } else {
+
+        message.textContent = "Incorrect admin password. Please try again.";
+
+    }
+
+});
+
+// ================================
+// LOAD APPLICATIONS
+// ================================
+
+function loadApplications() {
+
+    try {
+
+        applications = JSON.parse(
+            localStorage.getItem("rciSubmissions")
+        ) || [];
+
+        if (!Array.isArray(applications)) {
+            applications = [];
+        }
+
+    } catch (error) {
+
+        applications = [];
+
+    }
+
+    updateOverview();
+    displayApplications(applications);
+
+}
+
+// ================================
+// GET STUDENT INFORMATION
+// ================================
+
+function getStudentName(app) {
+    return app.accountName || app.fullname || app.name || "";
+}
+
+function getStudentEmail(app) {
+    return app.accountEmail || app.email || "";
+}
+
+function getStudentID(app) {
+    return app.studentID || "";
+}
+
+function getApplicationID(app) {
+    return app.applicationID || app.id || "";
+}
+
+function getApplicationDate(app) {
+    return app.dateSubmitted || app.submitted || "";
+}
+
+function getApplicationCourse(app) {
+
+    const details = app.details || {};
+
+    for (const key in details) {
+
+        if (key.toLowerCase().includes("course") ||
+            key.toLowerCase().includes("strand")) {
+
+            return details[key] || "";
+
+        }
+
+    }
+
+    return app.course || "Not specified";
+}
+
+// ================================
+// UPDATE DASHBOARD OVERVIEW
+// ================================
+
+function updateOverview() {
+
+    document.getElementById("totalApplications").textContent =
+        applications.length;
+
+    document.getElementById("pendingCount").textContent =
+        applications.filter(app => app.status === "Pending").length;
+
+    document.getElementById("reviewCount").textContent =
+        applications.filter(app => app.status === "Under Review").length;
+
+    document.getElementById("approvedCount").textContent =
+        applications.filter(app => app.status === "Approved").length;
+
+    document.getElementById("rejectedCount").textContent =
+        applications.filter(app => app.status === "Rejected").length;
+
+}
+
+// ================================
+// DISPLAY APPLICATIONS
+// ================================
+
+function displayApplications(data) {
+
+    const records = document.getElementById("applicationRecords");
+
+    records.innerHTML = "";
+
+    if (data.length === 0) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 7;
+        cell.textContent = "No applications found.";
+
+        row.appendChild(cell);
+        records.appendChild(row);
+
+        return;
+
+    }
+
+    data.forEach(app => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            getStudentID(app),
+            getStudentName(app),
+            app.type || "",
+            getApplicationCourse(app),
+            getApplicationDate(app),
+            app.status || "Pending"
+        ];
+
+        values.forEach((value, index) => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value || "";
+
+            if (index === 5) {
+                cell.className = "status";
+            }
+
+            row.appendChild(cell);
+
+        });
+
+        // VIEW BUTTON
+        const actionCell = document.createElement("td");
+
+        const viewButton = document.createElement("button");
+
+        viewButton.textContent = "VIEW";
+
+        viewButton.onclick = function() {
+            viewApplication(getApplicationID(app));
+        };
+
+        actionCell.appendChild(viewButton);
+        row.appendChild(actionCell);
+
+        records.appendChild(row);
+
+    });
+
+}
+
+// ================================
+// SEARCH APPLICATIONS
+// ================================
+
+function searchApplications() {
+
+    const keyword = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    const filtered = applications.filter(app => {
+
+        return (
+            getStudentName(app).toLowerCase().includes(keyword) ||
+            getStudentID(app).toLowerCase().includes(keyword) ||
+            getStudentEmail(app).toLowerCase().includes(keyword) ||
+            (app.type || "").toLowerCase().includes(keyword) ||
+            getApplicationCourse(app).toLowerCase().includes(keyword)
+        );
+
+    });
+
+    displayApplications(filtered);
+
+}
+
+// ================================
+// VIEW APPLICATION DETAILS
+// ================================
+
+function viewApplication(id) {
+
+    const app = applications.find(item =>
+        getApplicationID(item) === id
+    );
+
+    if (!app) {
+        return;
+    }
+
+    const area = document.getElementById("applicationDetails");
+
+    area.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Application Information";
+
+    const information = document.createElement("pre");
+
+    information.textContent =
+        "Application ID: " + getApplicationID(app) +
+        "\nStudent ID: " + getStudentID(app) +
+        "\nFull Name: " + getStudentName(app) +
+        "\nEmail: " + getStudentEmail(app) +
+        "\nApplication Type: " + (app.type || "") +
+        "\nCourse: " + getApplicationCourse(app) +
+        "\nDate Submitted: " + getApplicationDate(app) +
+        "\nCurrent Status: " + (app.status || "Pending") +
+        "\n\nAPPLICATION DETAILS:\n" +
+        JSON.stringify(app.details || {}, null, 2);
+
+    const detailsBox = document.createElement("div");
+    detailsBox.className = "details-box";
+    detailsBox.appendChild(information);
+
+    // STATUS LABEL
+    const statusLabel = document.createElement("label");
+    statusLabel.textContent = "Update Application Status";
+
+    // STATUS SELECT
+    const status = document.createElement("select");
+
+    ["Pending", "Under Review", "Approved", "Rejected"].forEach(value => {
+
+        const option = document.createElement("option");
+
+        option.value = value;
+        option.textContent = value;
+
+        status.appendChild(option);
+
+    });
+
+    status.value = app.status || "Pending";
+
+    // UPDATE BUTTON
+    const updateButton = document.createElement("button");
+
+    updateButton.textContent = "UPDATE STATUS";
+    updateButton.className = "gold";
+
+    updateButton.onclick = function() {
+
+        app.status = status.value;
+
+        saveApplications();
+
+        alert("Application status successfully updated!");
+
+        loadApplications();
+
+        viewApplication(id);
+
+    };
+
+    area.append(
+        heading,
+        detailsBox,
+        statusLabel,
+        status,
+        updateButton
+    );
+
+}
+
+// ================================
+// SAVE APPLICATIONS
+// ================================
+
+function saveApplications() {
+
+    localStorage.setItem(
+        "rciSubmissions",
+        JSON.stringify(applications)
+    );
+
+}
+
+// ================================
+// ADMIN LOGOUT
+// ================================
+
+function adminLogout() {
+
+    document.getElementById("adminPassword").value = "";
+
+    document.getElementById("adminPage").classList.add("hidden");
+
+    document.getElementById("adminLoginPage").classList.remove("hidden");
+
+    document.getElementById("adminMessage").textContent = "";
+
+    document.getElementById("applicationDetails").textContent =
+        "Select an application to view its details.";
+
+}
+
+// ================================
+// END OF JAVASCRIPT
+// ================================
+
+</script>
+
+</body>
+</html>
